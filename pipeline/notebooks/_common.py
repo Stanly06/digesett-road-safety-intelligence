@@ -7,10 +7,11 @@
 # MAGIC
 # MAGIC | Qué define | Valor por defecto | Para qué |
 # MAGIC |---|---|---|
-# MAGIC | `CATALOG` | `workspace` | Catálogo de Unity Catalog donde se crean las tablas |
-# MAGIC | `SCHEMA` | `digesett` | Esquema del proyecto (bronce, plata y oro viven aquí) |
-# MAGIC | `FQ` | `workspace.digesett` | Nombre completo para usar en SQL |
-# MAGIC | `VOLUME` | `/Volumes/workspace/digesett/raw` | Volumen donde se guardan los archivos originales |
+# MAGIC | `CATALOG` | `digesett_intelligence` | Catálogo del proyecto en Unity Catalog |
+# MAGIC | `BRONZE`, `SILVER`, `GOLD` | `digesett_intelligence.bronze` … | Un esquema por capa de la arquitectura medallón |
+# MAGIC | `METADATA` | `digesett_intelligence.metadata` | Registro de extracciones (qué se descargó y cuándo) |
+# MAGIC | `QUALITY` | `digesett_intelligence.quality` | Resultado de la compuerta de calidad en cada ejecución |
+# MAGIC | `VOLUME` | `/Volumes/digesett_intelligence/bronze/raw_files` | Volumen con los archivos originales |
 # MAGIC | `SCOPE` | `digesett` | Scope de secretos donde está `github_token` |
 # MAGIC | `FORCE` | `false` | Si es `true`, publica aunque la fuente no haya cambiado |
 # MAGIC
@@ -23,17 +24,17 @@ import os
 import sys
 
 # Parámetros del job (o widgets si el notebook se ejecuta a mano)
-dbutils.widgets.text("catalog", "workspace")
-dbutils.widgets.text("schema", "digesett")
+dbutils.widgets.text("catalog", "digesett_intelligence")
 dbutils.widgets.text("secret_scope", "digesett")
 dbutils.widgets.text("force_publish", "false")
 
 CATALOG = dbutils.widgets.get("catalog")
-SCHEMA = dbutils.widgets.get("schema")
 SCOPE = dbutils.widgets.get("secret_scope")
 FORCE = dbutils.widgets.get("force_publish").lower() == "true"
-FQ = f"{CATALOG}.{SCHEMA}"
-VOLUME = f"/Volumes/{CATALOG}/{SCHEMA}/raw"
+BRONZE, SILVER, GOLD = f"{CATALOG}.bronze", f"{CATALOG}.silver", f"{CATALOG}.gold"
+METADATA, QUALITY = f"{CATALOG}.metadata", f"{CATALOG}.quality"
+VOLUME = f"/Volumes/{CATALOG}/bronze/raw_files"
+REGISTER = f"{METADATA}.extraction_register"
 
 # COMMAND ----------
 
@@ -52,4 +53,4 @@ _nb = dbutils.notebook.entry_point.getDbutils().notebook().getContext().notebook
 PIPELINE_DIR = "/Workspace" + os.path.dirname(os.path.dirname(_nb))
 if PIPELINE_DIR not in sys.path:
     sys.path.insert(0, PIPELINE_DIR)
-print(f"Tablas en {FQ} · archivos en {VOLUME} · código en {PIPELINE_DIR}")
+print(f"Catálogo {CATALOG} · archivos en {VOLUME} · código en {PIPELINE_DIR}")

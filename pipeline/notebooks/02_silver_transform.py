@@ -6,8 +6,8 @@
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | **Entrada** | El archivo más reciente de cada fuente en `bronze_files` + el catálogo de referencia publicado en GitHub |
-# MAGIC | **Salida** | `silver_traffic_violations`, `silver_road_fatalities`, `silver_fatalities_by_transport`, `silver_fatalities_by_province`, `silver_unmapped_names` |
+# MAGIC | **Entrada** | El archivo más reciente de cada fuente según `metadata.extraction_register` + el catálogo de referencia publicado en GitHub |
+# MAGIC | **Salida** | En el esquema `silver`: `traffic_violations`, `road_fatalities`, `fatalities_by_transport`, `fatalities_by_province`, `unmapped_names` |
 # MAGIC | **Siguiente paso** | `03_gold_quality` |
 # MAGIC
 # MAGIC **Reglas** (en `digesett_etl/transform.py`, idénticas a las consultas de Power Query del proyecto):
@@ -49,7 +49,7 @@ latest_path = {
     r.source: r.volume_path
     for r in spark.sql(f"""
         SELECT source, max_by(volume_path, ingested_at) AS volume_path
-        FROM {FQ}.bronze_files GROUP BY source
+        FROM {REGISTER} GROUP BY source
     """).collect()
 }
 raw = {key: {"bytes": open(path, "rb").read()} for key, path in latest_path.items()}
@@ -87,20 +87,20 @@ silver = run.transform_all(raw, ref["mapping"])
 
 def save(df: pd.DataFrame, name: str, comment: str) -> None:
     sdf = spark.createDataFrame(df)
-    sdf.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{FQ}.{name}")
-    spark.sql(f"COMMENT ON TABLE {FQ}.{name} IS '{comment}'")
+    sdf.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{SILVER}.{name}")
+    spark.sql(f"COMMENT ON TABLE {SILVER}.{name} IS '{comment}'")
     print(f"{name}: {len(df):,} filas")
 
 
-save(silver["fact"].astype({"InfractionID": "int64"}), "silver_traffic_violations",
+save(silver["fact"].astype({"InfractionID": "int64"}), "traffic_violations",
      "Infracciones por tipo y mes; un 0 es un cero registrado (plata)")
-save(silver["fat"], "silver_road_fatalities", "Fallecimientos por mes (plata)")
-save(silver["fat_transport"], "silver_fatalities_by_transport", "Fallecimientos por año y medio de transporte (plata)")
-save(silver["fat_province"], "silver_fatalities_by_province", "Fallecimientos por año y provincia (plata)")
+save(silver["fat"], "road_fatalities", "Fallecimientos por mes (plata)")
+save(silver["fat_transport"], "fatalities_by_transport", "Fallecimientos por año y medio de transporte (plata)")
+save(silver["fat_province"], "fatalities_by_province", "Fallecimientos por año y provincia (plata)")
 
 # Debe quedar vacía; si tiene filas, la compuerta de calidad bloquea la publicación.
 unmapped = silver["unmapped"] if len(silver["unmapped"]) else pd.DataFrame({"InfractionNameRaw": pd.Series(dtype=str)})
-save(unmapped, "silver_unmapped_names", "Nombres de infracción sin mapear al catálogo; debe estar vacía")
+save(unmapped, "unmapped_names", "Nombres de infracción sin mapear al catálogo; debe estar vacía")
 
 # COMMAND ----------
 
@@ -112,5 +112,5 @@ save(unmapped, "silver_unmapped_names", "Nombres de infracción sin mapear al ca
 display(spark.sql(f"""
     SELECT year(MonthStartDate) AS anio, count(*) AS filas, sum(ViolationCount) AS infracciones,
            count(DISTINCT InfractionID) AS tipos
-    FROM {FQ}.silver_traffic_violations GROUP BY 1 ORDER BY 1
+    FROM {SILVER}.traffic_violations GROUP BY 1 ORDER BY 1
 """))

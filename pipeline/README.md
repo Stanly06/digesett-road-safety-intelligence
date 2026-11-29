@@ -8,13 +8,13 @@ Mantiene la plataforma al día sin intervención manual: cada lunes revisa si la
 datos.gob.do (API CKAN)
         │  01_bronze_ingest   descarga los .xlsx tal cual · detecta cambios por SHA-256
         ▼
-Volumen raw + bronze_files    (Unity Catalog: workspace.digesett)
+bronze.raw_files + metadata.extraction_register   (catálogo digesett_intelligence)
         │  02_silver_transform despivotar · limpiar · mapear a 106 tipos
         ▼
-silver_*                      infracciones por tipo y mes · fallecimientos por mes, vehículo y provincia
+silver.*                      infracciones por tipo y mes · fallecimientos por mes, vehículo y provincia
         │  03_gold_quality    compuerta de calidad contra lo ya publicado
         ▼
-gold_* + gold_quality_runs
+gold.* + quality.check_runs
         │  04_publish         commit en GitHub (o issue si la calidad falló)
         ▼
 GitHub ── Actions (QA de la web) ── Pages (web del proyecto y del portafolio) ── Power BI (Actualizar)
@@ -32,19 +32,21 @@ GitHub ── Actions (QA de la web) ── Pages (web del proyecto y del portaf
 | `notebooks/` | Los cuatro pasos del job, documentados celda por celda |
 | `databricks.yml`, `resources/` | Bundle (Declarative Automation Bundle) con el job programado |
 
-## Tablas en Unity Catalog (`workspace.digesett`)
+## Tablas en Unity Catalog (catálogo `digesett_intelligence`)
 
-| Capa | Tabla | Contenido |
+Misma organización que los proyectos MLB y RD Intelligence: un esquema por capa.
+
+| Esquema | Objeto | Contenido |
 |---|---|---|
-| Bronce | `bronze_files` | Bitácora de descargas: fuente, URL, hash, ruta en el volumen, si cambió |
-| Bronce | volumen `raw` | Cada versión descargada de los Excel, por fecha |
-| Plata | `silver_traffic_violations` | Infracciones por tipo y mes (formato largo) |
-| Plata | `silver_road_fatalities` | Fallecimientos por mes |
-| Plata | `silver_fatalities_by_transport` | Fallecimientos por año y medio de transporte |
-| Plata | `silver_fatalities_by_province` | Fallecimientos por año y provincia |
-| Plata | `silver_unmapped_names` | Nombres sin mapear (debe estar vacía) |
-| Oro | `gold_*` | Última carga aprobada |
-| Oro | `gold_quality_runs` | Resultado de la compuerta en cada ejecución |
+| `bronze` | volumen `raw_files` | Cada versión descargada de los Excel, por fecha |
+| `metadata` | `extraction_register` | Bitácora de descargas: fuente, URL, hash, ruta en el volumen, si cambió |
+| `silver` | `traffic_violations` | Infracciones por tipo y mes (formato largo) |
+| `silver` | `road_fatalities` | Fallecimientos por mes |
+| `silver` | `fatalities_by_transport` | Fallecimientos por año y medio de transporte |
+| `silver` | `fatalities_by_province` | Fallecimientos por año y provincia |
+| `silver` | `unmapped_names` | Nombres sin mapear (debe estar vacía) |
+| `gold` | `fact_*`, `fatalities_by_*`, `dim_infraction` | Última carga aprobada |
+| `quality` | `check_runs` | Resultado de la compuerta en cada ejecución |
 
 ## Compuerta de calidad
 

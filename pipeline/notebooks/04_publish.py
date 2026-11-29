@@ -6,7 +6,7 @@
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | **Entrada** | Tablas de oro, archivos del volumen `raw` y los *task values* de los pasos 01 y 03 |
+# MAGIC | **Entrada** | Tablas de oro, archivos del volumen `bronze.raw_files` y los *task values* de los pasos 01 y 03 |
 # MAGIC | **Salida** | Un commit en cada repositorio, o un *issue* en el repositorio del proyecto |
 # MAGIC
 # MAGIC **Qué hace según el caso**
@@ -93,7 +93,7 @@ latest = {
     r.source: r.f
     for r in spark.sql(f"""
         SELECT source, max_by(struct(volume_path, url, sha256), ingested_at) AS f
-        FROM {FQ}.bronze_files GROUP BY source
+        FROM {REGISTER} GROUP BY source
     """).collect()
 }
 stable = {s.key: s.stable_name for s in SOURCES}
@@ -101,10 +101,10 @@ raw = {k: {"bytes": open(f.volume_path, "rb").read(), "url": f.url, "sha256": f.
        for k, f in latest.items()}
 
 silver = {
-    "fact": spark.table(f"{FQ}.gold_fact_traffic_violations").toPandas(),
-    "fat": spark.table(f"{FQ}.gold_fact_road_fatalities").toPandas(),
-    "fat_transport": spark.table(f"{FQ}.gold_fatalities_by_transport").toPandas(),
-    "fat_province": spark.table(f"{FQ}.gold_fatalities_by_province").toPandas(),
+    "fact": spark.table(f"{GOLD}.fact_traffic_violations").toPandas(),
+    "fat": spark.table(f"{GOLD}.fact_road_fatalities").toPandas(),
+    "fat_transport": spark.table(f"{GOLD}.fatalities_by_transport").toPandas(),
+    "fat_province": spark.table(f"{GOLD}.fatalities_by_province").toPandas(),
 }
 for k in ("fact", "fat"):
     silver[k]["MonthStartDate"] = pd.to_datetime(silver[k].MonthStartDate)

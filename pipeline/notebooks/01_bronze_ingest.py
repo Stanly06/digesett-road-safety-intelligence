@@ -7,7 +7,7 @@
 # MAGIC | | |
 # MAGIC |---|---|
 # MAGIC | **Entrada** | API CKAN del portal de datos abiertos (`https://datos.gob.do/api/3/action/package_show`) |
-# MAGIC | **Salida** | Archivos `.xlsx` en el volumen `raw` (una carpeta por fecha) y la tabla `bronze_files` |
+# MAGIC | **Salida** | Archivos `.xlsx` en el volumen `bronze.raw_files` (una carpeta por fecha) y la tabla `metadata.extraction_register` |
 # MAGIC | **Siguiente paso** | `02_silver_transform` |
 # MAGIC
 # MAGIC **Fuentes que se descargan** (definidas en `digesett_etl/sources.py`):
@@ -38,8 +38,8 @@
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1. Crear el esquema, el volumen y la bitácora (solo la primera vez)
-# MAGIC `bronze_files` es la bitácora de descargas: una fila por archivo y por ejecución.
+# MAGIC ## 1. Crear el catálogo, los esquemas, el volumen y el registro (solo la primera vez)
+# MAGIC `metadata.extraction_register` es la bitácora de descargas: una fila por archivo y por ejecución.
 
 # COMMAND ----------
 
@@ -49,10 +49,18 @@ from pyspark.sql import Row
 
 from digesett_etl import run
 
-spark.sql(f"CREATE SCHEMA IF NOT EXISTS {FQ}")
-spark.sql(f"CREATE VOLUME IF NOT EXISTS {FQ}.raw")
+spark.sql(f"CREATE CATALOG IF NOT EXISTS {CATALOG} COMMENT 'DIGESETT Road Safety Intelligence: infracciones y fallecimientos de tránsito en RD'")
+for schema, comment in [
+    ("bronze", "Archivos de la DIGESETT tal como se publican en datos.gob.do"),
+    ("silver", "Infracciones y fallecimientos limpios, en formato largo y mapeados al catálogo de 106 tipos"),
+    ("gold", "Última carga aprobada por la compuerta de calidad, lista para la web y Power BI"),
+    ("metadata", "Registro de extracciones"),
+    ("quality", "Resultado de la compuerta de calidad por ejecución"),
+]:
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{schema} COMMENT '{comment}'")
+spark.sql(f"CREATE VOLUME IF NOT EXISTS {BRONZE}.raw_files COMMENT 'Cada versión descargada de los Excel, por fecha'")
 spark.sql(f"""
-CREATE TABLE IF NOT EXISTS {FQ}.bronze_files (
+CREATE TABLE IF NOT EXISTS {REGISTER} (
   ingested_at      TIMESTAMP COMMENT 'Momento de la descarga (UTC)',
   source           STRING    COMMENT 'Clave de la fuente en digesett_etl/sources.py',
   dataset          STRING    COMMENT 'Conjunto de datos en datos.gob.do',
@@ -61,7 +69,7 @@ CREATE TABLE IF NOT EXISTS {FQ}.bronze_files (
   url              STRING    COMMENT 'Enlace de descarga usado',
   sha256           STRING    COMMENT 'Huella del archivo descargado',
   size_bytes       BIGINT    COMMENT 'Tamaño del archivo',
-  volume_path      STRING    COMMENT 'Ruta del archivo guardado en el volumen raw',
+  volume_path      STRING    COMMENT 'Ruta del archivo guardado en el volumen bronze.raw_files',
   is_new           BOOLEAN   COMMENT 'true si el hash cambió respecto a la descarga anterior'
 ) COMMENT 'Bitácora de archivos descargados de datos.gob.do (capa bronce)'
 """)
@@ -79,7 +87,7 @@ previous_hash = {
     r.source: r.sha256
     for r in spark.sql(f"""
         SELECT source, max_by(sha256, ingested_at) AS sha256
-        FROM {FQ}.bronze_files GROUP BY source
+        FROM {REGISTER} GROUP BY source
     """).collect()
 }
 previous_hash
@@ -108,7 +116,7 @@ for key, f in raw.items():
         volume_path=path, is_new=previous_hash.get(key) != f["sha256"],
     ))
 
-spark.createDataFrame(rows).write.mode("append").saveAsTable(f"{FQ}.bronze_files")
+spark.createDataFrame(rows).write.mode("append").saveAsTable(REGISTER)
 
 # COMMAND ----------
 
@@ -122,4 +130,4 @@ changed = [r.source for r in rows if r.is_new]
 print("Archivos nuevos o modificados:", changed or "ninguno")
 dbutils.jobs.taskValues.set("changed", changed)
 
-display(spark.table(f"{FQ}.bronze_files").orderBy("ingested_at", ascending=False).limit(8))
+display(spark.table(REGISTER).orderBy("ingested_at", ascending=False).limit(8))

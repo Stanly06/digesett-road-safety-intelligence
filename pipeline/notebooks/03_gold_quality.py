@@ -7,7 +7,7 @@
 # MAGIC | | |
 # MAGIC |---|---|
 # MAGIC | **Entrada** | Tablas de plata + los datos **ya publicados** en GitHub (`data/validation/`) |
-# MAGIC | **Salida** | `gold_quality_runs` (siempre) y, si pasa, `gold_fact_traffic_violations`, `gold_fact_road_fatalities`, `gold_fatalities_by_transport`, `gold_fatalities_by_province` |
+# MAGIC | **Salida** | `quality.check_runs` (siempre) y, si pasa, en el esquema `gold`: `fact_traffic_violations`, `fact_road_fatalities`, `fatalities_by_transport`, `fatalities_by_province`, `dim_infraction` |
 # MAGIC | **Siguiente paso** | `04_publish` |
 # MAGIC
 # MAGIC **Reglas** (en `digesett_etl/quality.py`):
@@ -71,9 +71,9 @@ print("Publicado:", old_fact.MonthStartDate.max().date() if old_fact is not None
 
 # COMMAND ----------
 
-fact = spark.table(f"{FQ}.silver_traffic_violations").toPandas()
-fat = spark.table(f"{FQ}.silver_road_fatalities").toPandas()
-unmapped = spark.table(f"{FQ}.silver_unmapped_names").toPandas()
+fact = spark.table(f"{SILVER}.traffic_violations").toPandas()
+fat = spark.table(f"{SILVER}.road_fatalities").toPandas()
+unmapped = spark.table(f"{SILVER}.unmapped_names").toPandas()
 for df in (fact, fat):
     df["MonthStartDate"] = pd.to_datetime(df.MonthStartDate)
 
@@ -85,12 +85,12 @@ print(json.dumps(report, ensure_ascii=False, indent=2))
 
 # MAGIC %md
 # MAGIC ## 3. Registrar el resultado (siempre)
-# MAGIC `gold_quality_runs` guarda el informe de cada ejecución, apruebe o no: es el historial de calidad del pipeline.
+# MAGIC `quality.check_runs` guarda el informe de cada ejecución, apruebe o no: es el historial de calidad del pipeline.
 
 # COMMAND ----------
 
 spark.sql(f"""
-CREATE TABLE IF NOT EXISTS {FQ}.gold_quality_runs (
+CREATE TABLE IF NOT EXISTS {QUALITY}.check_runs (
   run_at TIMESTAMP, passed BOOLEAN, violations_last_month STRING, fatalities_last_month STRING,
   new_months STRING, report STRING
 ) COMMENT 'Resultado de la compuerta de calidad en cada ejecución'
@@ -99,7 +99,7 @@ spark.createDataFrame(
     [(datetime.now(timezone.utc), report["passed"], report["violations_last_month"], report["fatalities_last_month"],
       ",".join(report["new_months"]), json.dumps(report, ensure_ascii=False))],
     "run_at timestamp, passed boolean, violations_last_month string, fatalities_last_month string, new_months string, report string",
-).write.mode("append").saveAsTable(f"{FQ}.gold_quality_runs")
+).write.mode("append").saveAsTable(f"{QUALITY}.check_runs")
 
 # COMMAND ----------
 
@@ -110,11 +110,12 @@ spark.createDataFrame(
 # COMMAND ----------
 
 if report["passed"]:
-    for s, g in [("silver_traffic_violations", "gold_fact_traffic_violations"),
-                 ("silver_road_fatalities", "gold_fact_road_fatalities"),
-                 ("silver_fatalities_by_transport", "gold_fatalities_by_transport"),
-                 ("silver_fatalities_by_province", "gold_fatalities_by_province")]:
-        spark.table(f"{FQ}.{s}").write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{FQ}.{g}")
+    for s_, g in [("traffic_violations", "fact_traffic_violations"), ("road_fatalities", "fact_road_fatalities"),
+                  ("fatalities_by_transport", "fatalities_by_transport"), ("fatalities_by_province", "fatalities_by_province")]:
+        spark.table(f"{SILVER}.{s_}").write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{GOLD}.{g}")
+    # Dimensión de tipos de infracción, para consultar el oro con SQL sin depender del repositorio
+    from digesett_etl import run
+    spark.createDataFrame(run.load_reference()["dim"]).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{GOLD}.dim_infraction")
     print("Tablas de oro actualizadas.")
 else:
     print("Oro sin cambios: se conserva la última carga aprobada.")
@@ -124,4 +125,4 @@ dbutils.jobs.taskValues.set("report", json.dumps(report, ensure_ascii=False))
 
 # COMMAND ----------
 
-display(spark.table(f"{FQ}.gold_quality_runs").orderBy("run_at", ascending=False).limit(10))
+display(spark.table(f"{QUALITY}.check_runs").orderBy("run_at", ascending=False).limit(10))
