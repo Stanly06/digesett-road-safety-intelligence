@@ -63,6 +63,8 @@ token = dbutils.secrets.get(SCOPE, "github_token")
 AUTHOR = {"name": "Stanly06", "email": "sffernandez06@gmail.com"}
 project = GitHub(token, "Stanly06/digesett-road-safety-intelligence")
 portfolio = GitHub(token, "Stanly06/Stanly06.github.io")
+for gh in (project, portfolio):  # verifica el token antes de tocar nada
+    gh._j("GET", "")
 
 # COMMAND ----------
 

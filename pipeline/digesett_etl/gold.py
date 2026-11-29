@@ -50,6 +50,7 @@ class GitHub:
 
     def __init__(self, token: str, repo: str, branch: str = "main"):
         self.repo, self.branch = repo, branch
+        token = token.strip()  # el secreto puede llegar con espacios o saltos de línea al pegarlo
         self.s = requests.Session()
         self.s.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                                "X-GitHub-Api-Version": "2022-11-28"})
@@ -65,7 +66,8 @@ class GitHub:
         r = self.s.get(f"{self.api}/contents/{path}", params={"ref": self.branch}, timeout=60)
         if r.status_code == 404:
             return None
-        r.raise_for_status()
+        if r.status_code >= 400:
+            raise RuntimeError(f"GitHub GET contents/{path}: {r.status_code} {r.text[:300]}")
         j = r.json()
         if j.get("encoding") == "base64" and j.get("content"):
             return base64.b64decode(j["content"])
