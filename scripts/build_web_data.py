@@ -26,6 +26,9 @@ def main() -> None:
         "den": [[int(r.Year), int(r.Population), int(r.VehicleFleet), r.VehicleFleetPrecision] for r in den.itertuples()],
         "hr": [[int(r.InfractionID), r.RiskFactor] for r in hr.itertuples()],
     }
+    run = ROOT / "data" / "pipeline" / "last_run.json"
+    if run.exists():  # la ejecución del pipeline en Databricks deja aquí su metadata
+        data["meta"] = {k: v for k, v in json.loads(run.read_text(encoding="utf-8")).items() if k != "quality"}
     out = ROOT / "web" / "data.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"web/data.json: {len(data['v'])} filas de infracciones, {len(data['d'])} meses de fallecimientos")
