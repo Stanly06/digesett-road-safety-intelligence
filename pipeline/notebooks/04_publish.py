@@ -60,6 +60,13 @@ changed = dbutils.jobs.taskValues.get("bronze_ingest", "changed", debugValue=[])
 print(f"Calidad aprobada: {passed} · fuentes nuevas: {changed or 'ninguna'} · forzar: {FORCE}")
 
 token = dbutils.secrets.get(SCOPE, "github_token")
+import re
+_t = token.strip()
+if not re.fullmatch(r"(github_pat_|ghp_)[A-Za-z0-9_]+", _t):
+    # Diagnóstico sin revelar el token: longitud, prefijo y tipos de caracteres raros
+    raros = sorted({f"U+{ord(ch):04X}" for ch in _t if not (ch.isascii() and (ch.isalnum() or ch == "_"))})
+    raise ValueError(f"El secreto github_token no tiene formato de token de GitHub (longitud {len(_t)}, "
+                     f"empieza con '{_t[:4]}', caracteres no válidos: {raros[:10]}). Vuelve a guardarlo.")
 AUTHOR = {"name": "Stanly06", "email": "sffernandez06@gmail.com"}
 project = GitHub(token, "Stanly06/digesett-road-safety-intelligence")
 portfolio = GitHub(token, "Stanly06/Stanly06.github.io")
