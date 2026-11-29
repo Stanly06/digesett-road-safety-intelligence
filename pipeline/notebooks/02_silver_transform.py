@@ -86,7 +86,10 @@ silver = run.transform_all(raw, ref["mapping"])
 # COMMAND ----------
 
 def save(df: pd.DataFrame, name: str, comment: str) -> None:
-    sdf = spark.createDataFrame(df)
+    if df.empty:  # p. ej. unmapped_names cuando todo está mapeado: Spark no infiere esquema de 0 filas
+        sdf = spark.createDataFrame([], ", ".join(f"`{c}` string" for c in df.columns))
+    else:
+        sdf = spark.createDataFrame(df)
     sdf.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{SILVER}.{name}")
     spark.sql(f"COMMENT ON TABLE {SILVER}.{name} IS '{comment}'")
     print(f"{name}: {len(df):,} filas")
