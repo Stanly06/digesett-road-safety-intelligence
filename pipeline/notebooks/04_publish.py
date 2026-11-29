@@ -62,7 +62,7 @@ print(f"Calidad aprobada: {passed} · fuentes nuevas: {changed or 'ninguna'} · 
 token = dbutils.secrets.get(SCOPE, "github_token")
 AUTHOR = {"name": "Stanly06", "email": "sffernandez06@gmail.com"}
 project = GitHub(token, "Stanly06/digesett-road-safety-intelligence")
-portfolio = GitHub(token, "Stanly06/stanly06.github.io")
+portfolio = GitHub(token, "Stanly06/Stanly06.github.io")
 
 # COMMAND ----------
 
