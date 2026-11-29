@@ -17,3 +17,8 @@ Thumbs.db
 **/.pbi/
 **/TMDLScripts/
 **/DAXQueries/
+
+# Pipeline local output
+pipeline_out/
+**/__pycache__/
+.databricks/

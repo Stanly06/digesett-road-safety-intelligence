@@ -1,0 +1,26 @@
+# Declarative Automation Bundle: pipeline de datos abiertos de la DIGESETT
+# Despliegue:  databricks bundle deploy -t prod --profile <perfil>
+bundle:
+  name: digesett_road_safety_pipeline
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catálogo de Unity Catalog donde viven las tablas
+    default: workspace
+  schema:
+    description: Esquema del proyecto
+    default: digesett
+  secret_scope:
+    description: Scope de secretos con la clave github_token
+    default: digesett
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

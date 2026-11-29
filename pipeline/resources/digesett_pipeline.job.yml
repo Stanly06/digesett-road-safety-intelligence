@@ -1,0 +1,42 @@
+resources:
+  jobs:
+    digesett_pipeline:
+      name: digesett-road-safety-pipeline
+      description: >
+        Revisa cada semana datos.gob.do; si la DIGESETT publicó archivos nuevos, los
+        ingiere (bronce), transforma (plata), valida y publica (oro) en GitHub, lo que
+        actualiza la web del proyecto y del portafolio.
+      schedule:
+        quartz_cron_expression: "0 15 7 ? * MON"
+        timezone_id: America/Santo_Domingo
+        pause_status: UNPAUSED
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: secret_scope
+          default: ${var.secret_scope}
+        - name: force_publish
+          default: "false"
+      tasks:
+        - task_key: bronze_ingest
+          description: "Bronce: consulta datos.gob.do, descarga los Excel de la DIGESETT al volumen raw y detecta cambios por hash."
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze_ingest.py
+        - task_key: silver_transform
+          description: "Plata: despivota, limpia y mapea al catálogo de 106 tipos (misma lógica que Power Query)."
+          depends_on: [{task_key: bronze_ingest}]
+          notebook_task:
+            notebook_path: ../notebooks/02_silver_transform.py
+        - task_key: gold_quality
+          description: "Oro: compuerta de calidad contra lo ya publicado; si aprueba, actualiza las tablas de oro."
+          depends_on: [{task_key: silver_transform}]
+          notebook_task:
+            notebook_path: ../notebooks/03_gold_quality.py
+        - task_key: publish
+          description: "Publica en GitHub (proyecto y portafolio) si la calidad aprobó y la fuente cambió; si no aprobó, abre un issue."
+          depends_on: [{task_key: gold_quality}]
+          notebook_task:
+            notebook_path: ../notebooks/04_publish.py
