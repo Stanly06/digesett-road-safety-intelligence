@@ -21,6 +21,12 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/H1DxS_GsQvc" title="Watch the project video on YouTube"><img src="assets/video_thumbnail.jpg" alt="Project video: I analyzed 13M traffic violations in the Dominican Republic — from raw data to the Power BI dashboard" width="720"></a><br>
+  <a href="https://youtu.be/H1DxS_GsQvc"><img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20video-YouTube%20%C2%B7%202%3A34-FF0000?style=for-the-badge&logo=youtube&logoColor=white&labelColor=1B1E22" alt="Watch the video on YouTube"></a><br>
+  <sub>Full project walkthrough in Spanish (English auto-dubbing available on YouTube): data, Power Query, star schema, DAX, the report pages and the three key findings.</sub>
+</p>
+
+<p align="center">
   <a href="#-dashboard-tour">Dashboard</a> ·
   <a href="#-key-findings">Findings</a> ·
   <a href="#-how-it-works">How it works</a> ·
