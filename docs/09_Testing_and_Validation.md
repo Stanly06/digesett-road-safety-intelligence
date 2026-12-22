@@ -14,7 +14,7 @@
 | Modelo y relaciones | 8 | ✅ 8 de 8 |
 | Medidas DAX | 56 medidas validadas con valores esperados | ✅ todas coinciden |
 | Medidas de presentación | 4 | 🟡 revisadas en pantalla; sin cálculo independiente |
-| Visuales | 99 visuales en 5 páginas | ✅ cargan sin errores |
+| Visuales | 99 visuales en las 5 páginas de la primera versión | ✅ cargan sin errores |
 | Interacción (navegación, sincronización, Top N) | 6 | ⬜ pendiente |
 
 ---

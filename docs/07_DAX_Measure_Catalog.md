@@ -2,7 +2,7 @@
 
 ## Dominican Republic Traffic Violations & Road Safety Intelligence Platform
 
-> **60 medidas en la tabla `_Measures`, organizadas en 5 carpetas. Fórmulas completas, listas para pegar; también disponibles en `dax/DIGESETT_Measures.dax` y como script TMDL en `model/DIGESETT_measures.tmdl`.**
+> **86 medidas en la tabla `_Measures`, organizadas en 6 carpetas. Fórmulas completas, listas para pegar; también disponibles en `dax/DIGESETT_Measures.dax`. Las 60 de la primera versión están además como script TMDL en `model/DIGESETT_measures.tmdl`.**
 
 ---
 

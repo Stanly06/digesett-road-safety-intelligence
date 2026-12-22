@@ -12,8 +12,8 @@ flowchart LR
     R[data/reference<br/>MapInfraction · DimInfraction] --> C
     B --> C[Power Query<br/>staging + limpieza]
     C --> D[Modelo semántico<br/>constelación · Import]
-    D --> E[60 medidas DAX<br/>tabla _Measures]
-    E --> F[Reporte de 5 páginas<br/>PBIR + tema JSON]
+    D --> E[86 medidas DAX<br/>tabla _Measures]
+    E --> F[Reporte de 6 páginas<br/>PBIR + tema JSON]
     C -.-> Q[qa_InfraccionesSinMapear<br/>debe dar 0 filas]
     D -.-> V[data/validation<br/>totales de control]
 ```

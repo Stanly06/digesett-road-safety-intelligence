@@ -16,7 +16,7 @@ Documentación de negocio, datos, modelo y despliegue de la **Dominican Republic
 | 04 | [Diccionario de datos](04_Data_Dictionary.md) | Completo |
 | 05 | [Arquitectura y decisiones de diseño](05_Architecture_and_Design_Decisions.md) | Completo |
 | 06 | [Especificación de diseño del dashboard](06_Dashboard_Design_Specification.md) | Completo |
-| 07 | [Catálogo de medidas DAX](07_DAX_Measure_Catalog.md) | Completo · 60 medidas |
+| 07 | [Catálogo de medidas DAX](07_DAX_Measure_Catalog.md) | Completo · 86 medidas |
 | 08 | [Guía de uso del reporte](08_Report_User_Guide.md) | Completo |
 | 09 | [Pruebas y validación](09_Testing_and_Validation.md) | Datos y medidas validados · interacción pendiente |
 | 10 | [Despliegue y publicación](10_Deployment_and_Publishing_Guide.md) | Completo · publicación en vivo pendiente |

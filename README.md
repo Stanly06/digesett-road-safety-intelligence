@@ -13,7 +13,7 @@
 
 <p align="center">
   <b>A Power BI intelligence platform built on 13.3 million traffic violations and 18,785 road deaths recorded by DIGESETT in the Dominican Republic.</b><br>
-  <sub>Power Query ETL · constellation star schema · 85 DAX measures · 6-page report · web version with 8 pages · rates per inhabitant and per vehicle · statistical process control · automated QA</sub>
+  <sub>Power Query ETL · constellation star schema · 86 DAX measures · 6-page report · web version with 8 pages · rates per inhabitant and per vehicle · statistical process control · automated QA</sub>
 </p>
 
 <p align="center">
@@ -92,7 +92,7 @@
 
 ## 🌐 Web version
 
-The [interactive web version](https://stanly06.github.io/digesett/) mirrors the five Power BI pages (same slicers, KPIs and DAX logic re-implemented in JavaScript) and adds three pages: **Hallazgos** (findings computed live), **Riesgo y control** (rates, control chart, projection, mix and concentration) and **Calidad del dato** (coverage, zeros and outlier alerts). Clicking any bar, point, slice or cell cross-filters the page. Every measure is tested against an independent pandas implementation on each push ([`qa/`](qa/test_web.py)).
+The [interactive web version](https://stanly06.github.io/digesett/) mirrors the six Power BI pages, including **Riesgo y control** (rates, control chart, projection, mix and concentration), with the same slicers, KPIs and DAX logic re-implemented in JavaScript. It adds two pages: **Hallazgos** (findings computed live) and **Calidad del dato** (coverage, zeros and outlier alerts). Clicking any bar, point, slice or cell cross-filters the page. Every measure is tested against an independent pandas implementation on each push ([`qa/`](qa/test_web.py)).
 
 <p align="center">
   <img src="assets/screenshots/web_01_hallazgos.png" alt="Web version — findings" width="49%">
@@ -137,8 +137,8 @@ flowchart LR
     A["📥 datos.gov.do<br/>DIGESETT Excel"] --> B["🧹 Power Query<br/>unpivot · clean · map"]
     R["📑 Mapping tables<br/>MapInfraction.csv"] --> B
     B --> C["⭐ Star schema<br/>2 facts · DimDate · DimInfraction"]
-    C --> D["🧮 60 DAX measures<br/>comparable periods"]
-    D --> E["📊 5-page report<br/>custom theme"]
+    C --> D["🧮 86 DAX measures<br/>comparable periods"]
+    D --> E["📊 6-page report<br/>custom theme"]
     B -. QA .-> Q["✅ Unmapped names = 0"]
     C -. validation .-> V["✅ Totals = source"]
 ```
@@ -295,7 +295,7 @@ Returns the previous-year value **only** when both periods have the same months 
 
 ## 🗺️ Roadmap
 
-- [x] ETL, star schema, 60 DAX measures, 5-page report, validation, documentation
+- [x] ETL, star schema, 86 DAX measures, 6-page report, validation, documentation
 - [ ] Public Power BI link
 - [ ] Drill-through, report-page tooltips, bookmarks and reset button
 - [x] Vehicle fleet (DGII) and population (World Bank) → rates per 10,000 vehicles / 100,000 inhabitants

@@ -17,7 +17,7 @@
 | **Fecha** | Noviembre 2026 |
 | **Tipo de proyecto** | Business Intelligence · caso de estudio de portafolio |
 | **Plataforma** | Microsoft Power BI Desktop (formato PBIP / PBIR / TMDL) |
-| **Arquitectura de datos** | Power Query (ETL) → modelo dimensional en constelación → medidas DAX → reporte de 5 páginas |
+| **Arquitectura de datos** | Power Query (ETL) → modelo dimensional en constelación → medidas DAX → reporte de 6 páginas |
 | **Alcance geográfico** | República Dominicana (total nacional) |
 | **Fuente** | DIGESETT, publicada en datos.gov.do |
 | **Responsable** | Stanly Fernández |
@@ -57,7 +57,7 @@ La DIGESETT publica en el portal de datos abiertos del Estado dominicano las inf
 
 Este proyecto convierte esos archivos en una **plataforma analítica en Power BI** que permite responder, con cifras verificables, cuántas infracciones se registran, cómo evolucionan, cuáles concentran el volumen, qué patrones mensuales existen y cómo se comportan los fallecimientos en el mismo período.
 
-El resultado es un reporte de **5 páginas**, un modelo dimensional con **2 tablas de hechos y 2 dimensiones**, **60 medidas DAX** y un proceso de validación que reconcilia cada total con la fuente original (13,289,441 infracciones y 18,785 fallecimientos).
+El resultado es un reporte de **6 páginas**, un modelo dimensional con **2 tablas de hechos y 2 dimensiones**, **86 medidas DAX** y un proceso de validación que reconcilia cada total con la fuente original (13,289,441 infracciones y 18,785 fallecimientos).
 
 ---
 
@@ -87,7 +87,7 @@ Ofrecer una vista única, interactiva y metodológicamente correcta de las infra
 | M2 | Unificar el catálogo de infracciones 2018 y 2019–2026 con una tabla de mapeo auditable | Cumplida (36 de 41 tipos de 2018 mapeados; 5 sin equivalente) |
 | M3 | Diseñar un modelo estrella que no mezcle granularidades | Cumplida |
 | M4 | Construir indicadores de tiempo que no comparen períodos parciales contra completos | Cumplida |
-| M5 | Publicar un reporte de 5 páginas con navegación, segmentadores y diseño institucional | Cumplida en Power BI Desktop |
+| M5 | Publicar un reporte de 6 páginas con navegación, segmentadores y diseño institucional | Cumplida en Power BI Desktop |
 | M6 | Documentar decisiones, supuestos y validaciones | Cumplida (este paquete de documentos) |
 | M7 | Publicar el reporte en vivo | Pendiente (requiere cuenta Power BI; ver guía de despliegue) |
 
@@ -250,7 +250,7 @@ El catálogo completo está en [07_DAX_Measure_Catalog.md](../07_DAX_Measure_Cat
 | Totales del modelo = totales de la fuente | 13,289,441 infracciones y 18,785 fallecimientos: **coinciden** |
 | Medidas validadas contra cálculo independiente | 56 de 56 medidas originales **coinciden**; 4 medidas de presentación revisadas en pantalla |
 | Ningún período parcial comparado con uno completo | `YoY Growth %` de 2026 compara ene–sep contra ene–sep |
-| Reporte de 5 páginas funcional | Construido y revisado en Power BI Desktop |
+| Reporte funcional | Construido y revisado en Power BI Desktop; hoy tiene 6 páginas |
 | Documentación completa | Este paquete |
 
 ---
