@@ -100,14 +100,27 @@ def main() -> None:
     ap.add_argument("--repo-root", default=".")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out", default="pipeline_out")
+    ap.add_argument("--report", help="Ruta donde guardar el informe de calidad en JSON")
+    ap.add_argument("--skip-if-unchanged", action="store_true",
+                    help="No genera nada si los archivos de la fuente tienen el mismo hash que en la última publicación")
     a = ap.parse_args()
     root = Path(a.repo_root).resolve()
     ref = load_reference(root)
     raw = extract()
+    last = root / "data" / "pipeline" / "last_run.json"
+    if a.skip_if_unchanged and last.exists():
+        prev = json.loads(last.read_text(encoding="utf-8")).get("sources", {})
+        if all(prev.get(k, {}).get("sha256") == v["sha256"] for k, v in raw.items()):
+            print("La DIGESETT no publicó archivos nuevos: no hay nada que actualizar.")
+            return
     silver = transform_all(raw, ref["mapping"])
     old_f, old_x = load_previous(root)
     report = quality.check(silver["fact"].astype({"InfractionID": "Int64"}), silver["unmapped"], silver["fat"], old_f, old_x)
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    if a.report:
+        Path(a.report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not report["passed"] and not a.dry_run:
+        raise SystemExit("Compuerta de calidad BLOQUEADA: no se publica nada.")
     project, portfolio = build_outputs(raw, silver, ref, report)
     out = Path(a.out)
     for path, data in {**project, **{"_portfolio/" + k: v for k, v in portfolio.items()}}.items():

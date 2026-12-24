@@ -941,7 +941,11 @@ function render(){
 }
 function route(){const h=location.hash.slice(1);const np=R[h]?h:'hallazgos';if(np!==S.page)SEL=null;S.page=np;render();}
 window.__state=S;window.__render=render;window.__sel=()=>SEL;
-const load=window.__DATA__?Promise.resolve(window.__DATA__):fetch('data.json').then(r=>r.json());
+// En el portafolio (github.io) los datos se leen del repositorio del proyecto, que GitHub Actions actualiza cada semana;
+// si esa lectura falla, se usa la copia local.
+const PROJECT_DATA='https://raw.githubusercontent.com/Stanly06/digesett-road-safety-intelligence/main/web/data.json';
+const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});
+const load=window.__DATA__?Promise.resolve(window.__DATA__):(location.hostname.endsWith('github.io')?getJSON(PROJECT_DATA).catch(()=>getJSON('data.json')):getJSON('data.json'));
 function dynText(D){
   const E=ENGINE,L=E.LAST,ly=E.yOf(L),lm=E.mOf(L),fy=D.d.map(r=>r[0]),f0=Math.min(...fy),f1=Math.max(...fy);
   const it=D.v.reduce((a,r)=>a+r[2],0),ft=D.d.reduce((a,r)=>a+r[2],0),mes=MES[lm-1].toLowerCase();

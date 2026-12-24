@@ -10,9 +10,6 @@ variables:
   catalog:
     description: Catálogo del proyecto (esquemas bronze, silver, gold, metadata y quality)
     default: digesett_intelligence
-  secret_scope:
-    description: Scope de secretos con la clave github_token
-    default: digesett
 
 targets:
   dev:
