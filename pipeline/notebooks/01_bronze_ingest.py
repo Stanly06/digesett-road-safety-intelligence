@@ -102,7 +102,20 @@ previous_hash
 
 # COMMAND ----------
 
-raw = run.extract()
+last_path = {
+    r.source: r.volume_path
+    for r in spark.sql(f"SELECT source, max_by(volume_path, ingested_at) AS volume_path FROM {REGISTER} GROUP BY source").collect()
+}
+
+def last_copy(key):
+    """Última versión guardada en el volumen, por si el sitio de la DIGESETT no responde."""
+    p = last_path.get(key)
+    if p and os.path.exists(p):
+        with open(p, "rb") as fh:
+            return fh.read()
+    return None
+
+raw = run.extract(fallback=last_copy)
 now = datetime.now(timezone.utc)
 rows = []
 for key, f in raw.items():

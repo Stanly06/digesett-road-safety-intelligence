@@ -5,21 +5,38 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+import requests
 
 from . import gold, quality, sources, transform
 
 
-def extract() -> dict:
-    """Bronce: resuelve cada fuente en CKAN y descarga el archivo. Devuelve {key: {meta..., bytes, sha256}}."""
+def extract(fallback=None) -> dict:
+    """Bronce: resuelve cada fuente en CKAN y descarga el archivo. Devuelve {key: {meta..., bytes, sha256}}.
+
+    Si una fuente no se puede descargar y se pasa `fallback(key) -> bytes | None`, se reutiliza la última copia
+    guardada (marcada con `stale=True`) para que una caída del sitio no detenga todo el pipeline.
+    """
     out = {}
+    s = requests.Session()
     for src in sources.SOURCES:
-        meta = sources.resolve(src)
-        data, sha = sources.download(meta["url"])
+        meta = sources.resolve(src, s)
+        try:
+            data, sha, used = sources.download_any(meta, s)
+            meta = {**meta, "url": used, "stale": False}
+        except LookupError as e:
+            prev = fallback(src.key) if fallback else None
+            if prev is None:
+                raise
+            print(f"AVISO: {e}. Se usa la última copia guardada de {src.key}.")
+            data, sha = prev, hashlib.sha256(prev).hexdigest()
+            meta = {**meta, "stale": True, "error": str(e)}
+        meta.pop("alt_folders", None)
         out[src.key] = {**meta, "stable_name": src.stable_name, "sha256": sha, "bytes": data, "size": len(data)}
     return out
 

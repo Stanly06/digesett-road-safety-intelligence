@@ -47,8 +47,41 @@ def resolve(src: Source, session: requests.Session | None = None) -> dict:
     if not cands:
         raise LookupError(f"{src.key}: no hay recurso XLSX que coincida con {src.pattern!r} en {src.dataset}")
     res = max(cands, key=lambda x: x.get("last_modified") or x.get("created") or "")
-    return {"source": src.key, "dataset": src.dataset, "dataset_modified": pkg.get("metadata_modified"),
+    # Carpetas de subida que usan los demás recursos del mismo archivo (ods/csv): sirven de respaldo si el enlace falla
+    stem = re.sub(r"(-\d+)?\.[a-z]+$", "", res["url"].rsplit("/", 1)[-1], flags=re.I)
+    folders = []
+    for x in pkg["resources"]:
+        u = x.get("url", "")
+        if re.sub(r"(-\d+)?\.[a-z]+$", "", u.rsplit("/", 1)[-1], flags=re.I) == stem:
+            folders.append(u.rsplit("/", 1)[0])
+    return {"alt_folders": list(dict.fromkeys(folders)),"source": src.key, "dataset": src.dataset, "dataset_modified": pkg.get("metadata_modified"),
             "resource_name": res.get("name"), "url": res["url"], "resource_modified": res.get("last_modified")}
+
+
+def candidates(url: str, alt_folders: list[str] | None = None) -> list[str]:
+    """Enlaces a probar, en orden. El portal a veces apunta a una copia "-1.xlsx" que ya no existe en el sitio
+    de la DIGESETT, o a otra carpeta de subida; se prueba el enlace publicado y luego sus variantes."""
+    folder, name = url.rsplit("/", 1)
+    base = re.sub(r"(-\d+)?\.xlsx$", "", name, flags=re.I)
+    names = [name, f"{base}.xlsx"] + [f"{base}-{i}.xlsx" for i in range(1, 6)]
+    out = []
+    for f in [folder] + list(alt_folders or []):
+        for n in names:
+            out.append(f"{f}/{n}")
+    return list(dict.fromkeys(out))
+
+
+def download_any(meta: dict, session: requests.Session | None = None) -> tuple[bytes, str, str]:
+    """Descarga el primer enlace candidato que responda con un XLSX. Devuelve (bytes, sha256, url_usada)."""
+    s = session or requests.Session()
+    errors = []
+    for u in candidates(meta["url"], meta.get("alt_folders")):
+        try:
+            data, sha = download(u, s)
+            return data, sha, u
+        except (requests.RequestException, ValueError) as e:
+            errors.append(f"{u}: {e.__class__.__name__}")
+    raise LookupError(f"{meta['source']}: ningún enlace respondió con un XLSX ({len(errors)} intentos; primero: {errors[0]})")
 
 
 def download(url: str, session: requests.Session | None = None) -> tuple[bytes, str]:
