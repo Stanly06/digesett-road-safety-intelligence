@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-12-24T14:21:27+00:00",
+  "violations_last_month": "2026-10",
+  "fatalities_last_month": "2025-12",
+  "sources": {
+    "infracciones": {
+      "url": "https://digesett.gob.do/wp-content/uploads/2023/06/Infracciones-de-Transito-DIGESETT-2018-2026-1.xlsx",
+      "sha256": "de2d0592acda6ef54cbb0da5ca76e3c1fe478fba25cdb5e2781788dae9b8d8d5"
+    },
+    "fallecimientos_meses": {
+      "url": "https://digesett.gob.do/wp-content/uploads/2026/10/Fallecimientos-segun-Meses-DIGESETT-2016-2025.xlsx",
+      "sha256": "628e6c93502ac595803501f549421c4f407639f27c444367f8586e005cc9ecb2"
+    },
+    "fallecimientos_transporte": {
+      "url": "https://digesett.gob.do/wp-content/uploads/2023/06/Fallecimientos-segun-Medio-de-Transporte-DIGESETT-2016-2025-1.xlsx",
+      "sha256": "e1b1cacc8cba7a78741fd90762d82aa244a4fe80d6461fa8a7989019738b0a9a"
+    },
+    "fallecimientos_provincias": {
+      "url": "https://digesett.gob.do/wp-content/uploads/2023/06/Fallecimientos-segun-Provincias-DIGESETT-2016-2025-1.xlsx",
+      "sha256": "0e7278b5420881f82a770a2900f0b38345c4879c8df73c2abaf7ab51a7fa64df"
+    }
+  },
+  "quality": {
+    "passed": true,
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "revised_history",
+        "message": "La fuente corrigió 84 celdas de meses ya publicados: {'2026-09': 84}"
+      }
+    ],
+    "violations_last_month": "2026-10",
+    "violations_total": 13440602,
+    "violations_rows": 9681,
+    "new_months": [
+      "2026-10"
+    ],
+    "fatalities_last_month": "2025-12",
+    "fatalities_total": 18785,
+    "revised_cells": 84
+  }
+}
