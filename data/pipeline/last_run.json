@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T14:21:27+00:00",
+  "generated_at": "2026-12-28T21:30:52+00:00",
   "violations_last_month": "2026-10",
   "fatalities_last_month": "2025-12",
   "sources": {
@@ -8,8 +8,8 @@
       "sha256": "de2d0592acda6ef54cbb0da5ca76e3c1fe478fba25cdb5e2781788dae9b8d8d5"
     },
     "fallecimientos_meses": {
-      "url": "https://digesett.gob.do/wp-content/uploads/2026/10/Fallecimientos-segun-Meses-DIGESETT-2016-2025.xlsx",
-      "sha256": "628e6c93502ac595803501f549421c4f407639f27c444367f8586e005cc9ecb2"
+      "url": "https://digesett.gob.do/wp-content/uploads/2023/06/Fallecimientos-segun-Meses-DIGESETT-2016-2025-1-1.xlsx",
+      "sha256": "861e0f9b56faf6b6d4b8ecbebc940f99270ef6dcdc15e7b285027f48365aed5a"
     },
     "fallecimientos_transporte": {
       "url": "https://digesett.gob.do/wp-content/uploads/2023/06/Fallecimientos-segun-Medio-de-Transporte-DIGESETT-2016-2025-1.xlsx",
@@ -22,21 +22,13 @@
   },
   "quality": {
     "passed": true,
-    "issues": [
-      {
-        "severity": "warning",
-        "code": "revised_history",
-        "message": "La fuente corrigió 84 celdas de meses ya publicados: {'2026-09': 84}"
-      }
-    ],
+    "issues": [],
     "violations_last_month": "2026-10",
     "violations_total": 13440602,
     "violations_rows": 9681,
-    "new_months": [
-      "2026-10"
-    ],
+    "new_months": [],
     "fatalities_last_month": "2025-12",
     "fatalities_total": 18785,
-    "revised_cells": 84
+    "revised_cells": 0
   }
 }
